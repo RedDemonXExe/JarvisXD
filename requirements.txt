@@ -5,4 +5,5 @@ pynput
 psutil
 pillow
 pyttsx3
+pywin32
 requests
