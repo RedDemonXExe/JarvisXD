@@ -207,16 +207,18 @@ class JarvisXD(ctk.CTk):
         self.main.grid_columnconfigure(0, weight=1)
         self.main.grid_rowconfigure(2, weight=1)
 
-        hero = ctk.CTkFrame(self.main, fg_color=CARD, corner_radius=14,
-                            border_width=1, border_color=BORDER)
-        hero.grid(row=0, column=0, sticky="ew", padx=18, pady=(18, 10))
-        hero.grid_columnconfigure(1, weight=1)
+        self.hero = ctk.CTkFrame(
+            self.main, fg_color=CARD, corner_radius=14,
+            border_width=1, border_color=BORDER
+        )
+        self.hero.grid(row=0, column=0, sticky="ew", padx=18, pady=(18, 10))
+        self.hero.grid_columnconfigure(1, weight=1)
 
         self.reactor = ctk.CTkCanvas(
-            hero, width=160, height=160, bg=CARD, highlightthickness=0
+            self.hero, width=160, height=160, bg=CARD, highlightthickness=0
         )
         self.reactor.grid(row=0, column=0, rowspan=2, padx=(14, 8), pady=8)
-        status = ctk.CTkFrame(hero, fg_color="transparent")
+        status = ctk.CTkFrame(self.hero, fg_color="transparent")
         status.grid(row=0, column=1, sticky="nsew", padx=12, pady=(18, 4))
         ctk.CTkLabel(
             status, text="JARVISXD NEURAL LINK",
@@ -234,26 +236,26 @@ class JarvisXD(ctk.CTk):
         self.status_sub.pack(anchor="w")
 
         self.telemetry_card = ctk.CTkFrame(
-            hero, fg_color=OBSIDIAN, corner_radius=12,
+            self.hero, fg_color=OBSIDIAN, corner_radius=12,
             border_width=1, border_color=BORDER
         )
         self.telemetry_card.grid(row=1, column=1, sticky="ew", padx=12, pady=(4, 14))
         self.telemetry_card.grid_columnconfigure((0, 1, 2), weight=1)
         self._build_telemetry_card()
 
-        chat_card = ctk.CTkFrame(
+        self.chat_card = ctk.CTkFrame(
             self.main, fg_color=CARD, corner_radius=14,
             border_width=1, border_color=BORDER
         )
-        chat_card.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 10))
-        chat_card.grid_rowconfigure(1, weight=1)
-        chat_card.grid_columnconfigure(0, weight=1)
+        self.chat_card.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 10))
+        self.chat_card.grid_rowconfigure(1, weight=1)
+        self.chat_card.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
-            chat_card, text="NEURAL CONVERSATION",
+            self.chat_card, text="NEURAL CONVERSATION",
             font=("Segoe UI", 11, "bold"), text_color=STEEL
         ).grid(row=0, column=0, sticky="w", padx=16, pady=(12, 4))
         self.chat_log = ctk.CTkTextbox(
-            chat_card, fg_color=OBSIDIAN, text_color=ICE,
+            self.chat_card, fg_color=OBSIDIAN, text_color=ICE,
             font=("Segoe UI", 13), corner_radius=10,
             border_width=1, border_color=BORDER
         )
@@ -327,7 +329,11 @@ class JarvisXD(ctk.CTk):
         self.configure(fg_color=bg)
         self.main.configure(fg_color=bg)
         self.sidebar.configure(fg_color=card)
+        self.hero.configure(fg_color=card)
+        self.chat_card.configure(fg_color=card)
+        self.telemetry_card.configure(fg_color=bg)
         self.reactor.configure(bg=card)
+        self.status_label.configure(text_color=OBSIDIAN if self.light_mode else ICE)
 
     def _choose_target(self) -> None:
         path = filedialog.askopenfilename(
