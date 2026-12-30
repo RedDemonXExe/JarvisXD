@@ -1,0 +1,8 @@
+customtkinter
+vosk
+sounddevice
+pynput
+psutil
+pillow
+pyttsx3
+requests
