@@ -38,13 +38,8 @@ jobs:
           }
 
       - name: Compile JarvisXDSetup.exe
-        shell: pwsh
-        run: |
-          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-          if (-not $iscc) {
-            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          }
-          & $iscc installer.iss
+        shell: cmd
+        run: "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
