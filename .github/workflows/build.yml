@@ -1,8 +1,9 @@
 name: Build JarvisXD Windows Installer
 
-on:
+"on":
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -27,7 +28,8 @@ jobs:
 
       - name: Generate JarvisXD icon
         shell: pwsh
-        run: python make_icon.py
+        run: |
+          python make_icon.py
 
       - name: Build JarvisXD.exe
         shell: pwsh
@@ -38,8 +40,12 @@ jobs:
           }
 
       - name: Compile JarvisXDSetup.exe
-        shell: cmd
-        run: "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          if (-not (Test-Path "dist_setup\JarvisXDSetup.exe")) {
+            throw "dist_setup\JarvisXDSetup.exe was not created"
+          }
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
