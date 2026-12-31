@@ -1,6 +1,8 @@
 customtkinter
-vosk
+pywebview
+SpeechRecognition
 sounddevice
+numpy
 pynput
 psutil
 pillow

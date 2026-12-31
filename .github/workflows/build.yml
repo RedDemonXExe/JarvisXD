@@ -1,4 +1,4 @@
-name: Build JarvisXD Windows EXE
+name: Build JarvisXD Windows Installer
 
 on:
   push:
@@ -19,19 +19,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller
-
-      - name: Download and extract official Vosk model
-        shell: pwsh
-        run: |
-          Invoke-WebRequest -Uri "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip" -OutFile "model.zip"
-          Expand-Archive -Path "model.zip" -DestinationPath "temp_model" -Force
-          Move-Item -Path "temp_model\vosk-model-small-en-us-0.15" -Destination "vosk_model"
-          Remove-Item -Path "model.zip", "temp_model" -Recurse -Force
-          if (-not (Test-Path "vosk_model\conf\model.conf")) { throw "Vosk model missing!" }
 
       - name: Generate JarvisXD icon
         run: python make_icon.py
@@ -39,10 +31,21 @@ jobs:
       - name: Build JarvisXD.exe
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --onefile --windowed --icon=jarvisxd.ico --collect-all customtkinter --collect-all vosk --collect-all sounddevice --collect-all pyttsx3 --hidden-import=win32com.client --hidden-import=pythoncom --hidden-import=pywintypes --add-data "vosk_model;vosk_model" --add-data "logo.png;." --add-data "jarvisxd.ico;." --name JarvisXD main.py
+          pyinstaller --noconfirm --onefile --windowed --icon=jarvisxd.ico --collect-all customtkinter --collect-all webview --collect-all sounddevice --collect-all pyttsx3 --collect-all speech_recognition --hidden-import=win32com.client --hidden-import=pythoncom --hidden-import=pywintypes --add-data "logo.png;." --add-data "jarvisxd.ico;." --name JarvisXD main.py
 
-      - name: Upload Windows executable
+      - name: Compile JarvisXDSetup.exe
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: JarvisXD-Windows-EXE
+          name: JarvisXD-Windows-Installer
+          path: dist_setup/JarvisXDSetup.exe
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: JarvisXD-Portable-EXE
           path: dist/JarvisXD.exe
