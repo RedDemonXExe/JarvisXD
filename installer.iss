@@ -34,56 +34,5 @@ Name: "{autodesktop}\JarvisXD"; Filename: "{app}\{#MyAppExeName}"; Tasks: deskto
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch JarvisXD"; Flags: nowait postinstall skipifsilent
-
-[Code]
-const
-  WebView2MachineKey = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
-  WebView2UserKey = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
-  WebView2InstallerUrl = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
-
-function WebView2Installed: Boolean;
-var
-  Version: String;
-begin
-  Result := False;
-  if RegQueryStringValue(HKLM, WebView2MachineKey, 'pv', Version) and (Version <> '') then
-    Result := True;
-  if not Result then
-    Result := RegQueryStringValue(HKCU, WebView2UserKey, 'pv', Version) and (Version <> '');
-end;
-
-function ChromeInstalled: Boolean;
-begin
-  Result := FileExists(ExpandConstant('{pf32}\Google\Chrome\Application\chrome.exe')) or
-            FileExists(ExpandConstant('{pf64}\Google\Chrome\Application\chrome.exe'));
-end;
-
-procedure InstallWebView2;
-var
-  InstallerPath: String;
-  ResultCode: Integer;
-begin
-  if WebView2Installed then Exit;
-  InstallerPath := ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe');
-  if DownloadTemporaryFile(WebView2InstallerUrl, InstallerPath, 'Downloading Microsoft Edge WebView2 Runtime...', nil) then
-    Exec(InstallerPath, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-end;
-
-procedure InstallChrome;
-var
-  ResultCode: Integer;
-begin
-  if ChromeInstalled then Exit;
-  Exec(ExpandConstant('{sys}\cmd.exe'),
-       '/C winget install --id Google.Chrome -e --silent --accept-source-agreements --accept-package-agreements',
-       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-end;
-
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssPostInstall then
-  begin
-    if WizardIsTaskSelected('installwebview2') then InstallWebView2;
-    if WizardIsTaskSelected('installchrome') then InstallChrome;
-  end;
-end;
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""if (-not (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}')) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $env:TEMP\wv2.exe; Start-Process $env:TEMP\wv2.exe -ArgumentList '/silent /install' -Wait }"""; Tasks: installwebview2; Flags: runhidden waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""if (-not (Get-Command chrome -ErrorAction SilentlyContinue) -and -not (Test-Path 'C:\Program Files\Google\Chrome\Application\chrome.exe')) { winget install --id Google.Chrome -e --silent --accept-source-agreements --accept-package-agreements }"""; Tasks: installchrome; Flags: runhidden waituntilterminated

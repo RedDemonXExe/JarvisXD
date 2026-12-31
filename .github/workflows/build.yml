@@ -26,17 +26,25 @@ jobs:
           pip install pyinstaller
 
       - name: Generate JarvisXD icon
+        shell: pwsh
         run: python make_icon.py
 
       - name: Build JarvisXD.exe
         shell: pwsh
         run: |
           pyinstaller --noconfirm --onefile --windowed --icon=jarvisxd.ico --collect-all customtkinter --collect-all webview --collect-all sounddevice --collect-all pyttsx3 --collect-all speech_recognition --hidden-import=win32com.client --hidden-import=pythoncom --hidden-import=pywintypes --add-data "logo.png;." --add-data "jarvisxd.ico;." --name JarvisXD main.py
+          if (-not (Test-Path "dist\JarvisXD.exe")) {
+            throw "dist\JarvisXD.exe was not created"
+          }
 
       - name: Compile JarvisXDSetup.exe
         shell: pwsh
         run: |
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc installer.iss
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
